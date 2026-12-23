@@ -1,0 +1,12 @@
+// One picture of your result, drawn at print size with the same glass.
+import { createGL } from '../stage/gl.js'; import { delayOf } from '../stage/stage.js'; import { ORDER, NAMES, GROUPS, GROUP_NAMES } from '../core/score.js';
+const TAU = Math.PI * 2;
+export async function savePicture({ scores, total, groups, RING, sector, load }) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const gl = createGL(c), [a, b] = await load('hero'); gl.addPlate('hero', a, b); const cx = W / 2, cy = 520, R = 392, ring = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const f = i / 256 * TAU, u = (((f + Math.PI / 2) / TAU * 8) % 8 + 8) % 8, k = RING[Math.floor(u)], edge = Math.min(u % 1, 1 - u % 1) * TAU / 8; ring[i] = delayOf(edge < .035 ? -9 : -1 + 6.2 * scores[k]); }
+  gl.draw({ cx, cy, R, time: 1, fade: 1, grain: .02, edge: 0, glass: 0, plate: { name: 'hero', x: 0, y: 0, s: .94, a: 1, w: ORDER.map(k => scores[k]).concat(0) }, look: [135, 200, 820, 170], sun: [-.7, -.6], loads: [], bodies: [], chains: [], band: [1, .05, 1], ring });
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(c, 0, 0); const T = (t, px, py, size, w = 300, al = 'left', col = '#eceef2') => { x.font = `${w} ${size}px "Ysabeau Office", sans-serif`; x.textAlign = al; x.fillStyle = col; x.fillText(t, px, py); };
+  RING.forEach((k, i) => { const s = sector(i), q = Math.cos(s); x.textBaseline = 'middle'; T(NAMES[k], cx + q * R * 1.08, cy + Math.sin(s) * R * 1.08, 28, 300, q > .3 ? 'left' : q < -.3 ? 'right' : 'center'); }); x.textBaseline = 'alphabetic';
+  T(Math.round(total * 100) + '%', 64, 1206, 210, 160); T('of a perfect mind', 72, 1262, 34); Object.entries(groups).forEach(([g, v], i) => { const y = 1090 + i * 54; T(GROUP_NAMES[g], 620, y, 32); T(Math.round(v * 100) + '%', 1016, y, 32, 300, 'right'); }); T('Novum. Built by Amogh Sai Krishnan', 72, 1314, 25, 400, 'left', 'rgba(236,238,242,.7)'); T('amogh-code.github.io/novum', 1016, 1314, 25, 400, 'right', 'rgba(236,238,242,.7)');
+  await new Promise(ok => o.toBlob(p => { const u = URL.createObjectURL(p), l = document.createElement('a'); l.href = u; l.download = 'novum.png'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); ok(); }, 'image/png')); gl.gl.getExtension('WEBGL_lose_context')?.loseContext();
+}

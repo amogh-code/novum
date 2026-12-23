@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+import {createGL} from '../src/stage/gl.js';
+const q=new URLSearchParams(location.search); const W=+q.get('w')||1000,H=+q.get('h')||1000; c.width=W;c.height=H;
+const g=createGL(c); const im=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
+const n=q.get('n')||'hero'; g.addPlate(n,await im('../assets/'+n+'.webp'),await im('../assets/'+n+'_e.webp'));
+const L=JSON.parse(q.get('loads')||'[]').map(([a,f,s,o])=>{a=a*Math.PI/180;return [Math.cos(a)*(o||1.02),Math.sin(a)*(o||1.02),f,s]});
+const w=JSON.parse(q.get('ww')||'[1,1,1,1,1,1,1,1,0]'); const look=JSON.parse(q.get("look")||"[135,200,820,170]"); const sun=JSON.parse(q.get('sun')||'[-0.7,-0.7]');
+g.draw({cx:W/2,cy:H/2,R:Math.min(W,H)*.46,time:1,fade:1,grain:.03,edge:+q.get('edge')||0,glass:+q.get('glass')||0,plate:{name:n,x:0,y:0,s:+q.get('s')||.94,a:+(q.get('a')??1),w},look,sun,loads:L,bodies:JSON.parse(q.get('bodies')||'[]'),chains:JSON.parse(q.get('chains')||'[]')});
+document.title='ok';console.log('drawn',g.gl.getError());
+</script>

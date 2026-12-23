@@ -1,0 +1,8 @@
+{
+  "name": "novum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Amogh Sai Krishnan",
+  "scripts": { "test": "node --test test/*.test.mjs", "single": "node tools/single.mjs" }
+}
