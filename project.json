@@ -1,20 +1,118 @@
 {
   "title": "Novum",
   "words": "Unknown intelligence",
-  "what": ["An intelligence test with no questions. It watches what you do when you don't know.", "IQ tests mostly ask for memory, words, patterns and speed. A brain recognises a pattern in about 150 milliseconds, so that cannot be the whole of intelligence. Novum measures the rest: what you ask, what you can imagine, when you change your mind, how you find a cause, what you build, how fast you drop a failing idea, whether another mind can learn from you, and whether you are only as sure as you should be."],
-  "pictures": [{ "src": "shots/result.jpg", "say": "Your mind, lit" }, { "src": "shots/letgo.jpg", "say": "Point, and be sure" }, { "src": "shots/ask.jpg", "say": "Light finds it" }, { "src": "shots/build.jpg", "say": "Steps become tools" }, { "src": "shots/teach.jpg", "say": "Teach this brain" }],
-  "use": ["Touch the brain.", "Point where you think the truth will land. Reach further when you are surer. The centre means you don't know.", "Go through seven small worlds, about ten minutes.", "See how close you came to a perfect mind, then save the picture or copy the link."],
-  "built": ["Every colour comes from physics. Glass under pressure splits light into colours, so your certainty is drawn as a force pressing on a glass disc and one shader turns the stress into the colours you would really see.", "Each world has a solver that sees only what you saw and answers with the same gesture. Your score is how much of its information you got, in bits. No averages and no other people.", "The brain is a real scan. 14,371 brain studies were sorted by ability and mapped onto it, which showed that two thirds of the ground these eight abilities use lies outside the ground IQ tests use.", "The pupil you teach is a small network wired with the measured connections of 68 human brain regions. The hearts you probe are real circuits of a worm.", "Three groups, propose, attack and keep, are multiplied. Missing one drags the whole score down."],
-  "stack": [{ "name": "WebGL 2", "why": "turns brain tissue and pressure into light, in one shader" }, { "name": "Canvas 2D", "why": "the hairlines, trails and figures on top" }, { "name": "Web Audio", "why": "every place on the ring is a note on the circle of fifths" }, { "name": "Plain JavaScript modules", "why": "no framework, no build step, no server" }, { "name": "Python, NiBabel, SciPy", "why": "made the brain slices and study maps once, ahead of time" }],
-  "research": [
-    { "text": "The brain slices come from a whole brain scanned at a tenth of a millimetre.", "source": "Edlow et al., 7 Tesla MRI of the ex vivo human brain, 2019", "url": "https://doi.org/10.18112/openneuro.ds002179.v1.1.0" },
-    { "text": "Locations reported by 14,371 brain imaging studies, used for all the maps.", "source": "Neurosynth", "url": "https://neurosynth.org/code/" },
-    { "text": "Recognition takes about 150 ms, which set the starting point: intelligence begins after it.", "source": "Thorpe, Fize and Marlot, Nature, 1996", "url": "https://www.nature.com/articles/381520a0" },
-    { "text": "How brains tell noise from real change. The basis of Let go.", "source": "McGuire et al., 2014", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4437663/" },
-    { "text": "Teachers model what the learner believes. The basis of Teach.", "source": "Vélez et al., 2023", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10235937/" },
-    { "text": "Knowing how well you know varies between people. The basis of Doubt.", "source": "Fleming et al., 2010", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3173849/" },
-    { "text": "Propose, attack, keep: the loop that groups the eight abilities.", "source": "MIYOG", "url": "https://miyog.si/" }
+  "what": [
+    "Intelligence is what you do when you don't know. IQ tests mostly check what a brain does when it does: memory, words, patterns, speed.",
+    "An intelligence test with no questions. It watches what you do when you don't know.",
+    "IQ tests mostly ask for memory, words, patterns and speed. A brain recognises a pattern in about 150 milliseconds, so that cannot be the whole of intelligence. Novum measures the rest: what you ask, what you can imagine, when you change your mind, how you find a cause, what you build, how fast you drop a failing idea, whether another mind can learn from you, and whether you are only as sure as you should be."
   ],
-  "limits": ["It is not a clinical IQ, and nobody has been ranked on it.", "Build and Break share brain areas with ordinary IQ tests, so they are not fully separate from them.", "It has been checked with automatic players, not yet with a group of people.", "It needs WebGL 2, and a mouse, a finger or the arrow keys."],
-  "know": ["A squeezed disc of glass turns pressure into colour.", "Your brain spots a pattern faster than you can blink.", "Saying \"I don't know\" at the right time is a high score."]
+  "pictures": [
+    {
+      "src": "shots/take.jpg",
+      "say": "Eight ways to think"
+    },
+    {
+      "src": "shots/result.jpg",
+      "say": "Your mind, lit"
+    },
+    {
+      "src": "shots/letgo.jpg",
+      "say": "Point, and be sure"
+    },
+    {
+      "src": "shots/ask.jpg",
+      "say": "Light finds it"
+    },
+    {
+      "src": "shots/build.jpg",
+      "say": "Steps become tools"
+    },
+    {
+      "src": "shots/teach.jpg",
+      "say": "Teach this brain"
+    }
+  ],
+  "use": [
+    "Touch the brain, then scroll: eight short screens show the idea and how to play.",
+    "Point where you think the truth will land. Reach further when you are surer. The middle means you don't know.",
+    "Play seven small games, about ten minutes. Each one shows you a moving example first.",
+    "See how close you came to a perfect mind, then save the picture or copy the link."
+  ],
+  "built": [
+    "Every colour comes from physics. Glass under pressure splits light into colours, so your certainty is drawn as a force pressing on a glass disc and one shader turns the stress into the colours you would really see.",
+    "Each world has a solver that sees only what you saw and answers with the same gesture. Your score is how much of its information you got, in bits. No averages and no other people.",
+    "The brain is a real scan. 14,371 brain studies were sorted by ability and mapped onto it, which showed that two thirds of the ground these eight abilities use lies outside the ground IQ tests use.",
+    "The pupil you teach is a small network wired with the measured connections of 68 human brain regions. The hearts you probe are real circuits of a worm.",
+    "Three groups, propose, attack and keep, are multiplied. Missing one drags the whole score down."
+  ],
+  "stack": [
+    {
+      "name": "WebGL 2",
+      "why": "turns brain tissue and pressure into light, in one shader"
+    },
+    {
+      "name": "Canvas 2D",
+      "why": "the hairlines, trails and figures on top"
+    },
+    {
+      "name": "Web Audio",
+      "why": "every place on the ring is a note on the circle of fifths"
+    },
+    {
+      "name": "Plain JavaScript modules",
+      "why": "no framework, no build step, no server"
+    },
+    {
+      "name": "Python, NiBabel, SciPy",
+      "why": "made the brain slices and study maps once, ahead of time"
+    }
+  ],
+  "research": [
+    {
+      "text": "The brain slices come from a whole brain scanned at a tenth of a millimetre.",
+      "source": "Edlow et al., 7 Tesla MRI of the ex vivo human brain, 2019",
+      "url": "https://doi.org/10.18112/openneuro.ds002179.v1.1.0"
+    },
+    {
+      "text": "Locations reported by 14,371 brain imaging studies, used for all the maps.",
+      "source": "Neurosynth",
+      "url": "https://neurosynth.org/code/"
+    },
+    {
+      "text": "Recognition takes about 150 ms, which set the starting point: intelligence begins after it.",
+      "source": "Thorpe, Fize and Marlot, Nature, 1996",
+      "url": "https://www.nature.com/articles/381520a0"
+    },
+    {
+      "text": "How brains tell noise from real change. The basis of Let go.",
+      "source": "McGuire et al., 2014",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4437663/"
+    },
+    {
+      "text": "Teachers model what the learner believes. The basis of Teach.",
+      "source": "Vélez et al., 2023",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10235937/"
+    },
+    {
+      "text": "Knowing how well you know varies between people. The basis of Doubt.",
+      "source": "Fleming et al., 2010",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3173849/"
+    },
+    {
+      "text": "Propose, attack, keep: the loop that groups the eight abilities.",
+      "source": "MIYOG",
+      "url": "https://miyog.si/"
+    }
+  ],
+  "limits": [
+    "It is not a clinical IQ, and nobody has been ranked on it.",
+    "Build and Break share brain areas with ordinary IQ tests, so they are not fully separate from them.",
+    "It has been checked with automatic players, not yet with a group of people.",
+    "It needs WebGL 2, and a mouse, a finger or the arrow keys."
+  ],
+  "know": [
+    "A squeezed disc of glass turns pressure into colour.",
+    "Your brain spots a pattern faster than you can blink.",
+    "Saying \"I don't know\" at the right time is a high score."
+  ]
 }

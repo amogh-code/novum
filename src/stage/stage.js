@@ -17,9 +17,10 @@ export function createStage(glass, ink, calm) {
 
   // where the disc sits for each kind of moment; everything else is measured from it
   function targets() {
-    const { W, H } = S, wide = W > 900 && W / H > 1.05;
-    if (layout === 'front') return wide ? { cx: W * .655, cy: H * .5, R: Math.min(H * .455, W * .315) } : { cx: W / 2, cy: Math.max(W * .47, H * .33), R: Math.min(W * .445, H * .3) };
-    if (layout === 'side') return wide ? { cx: W * .305, cy: H * .5, R: Math.min(H * .42, W * .25) } : { cx: W / 2, cy: Math.min(W * .47, H * .3) + 40, R: Math.min(W * .43, H * .27) };
+    const { W, H } = S, wide = S.wide = W / H > 1.05 && (W > 900 || H <= 500);
+    if (layout === 'front') return wide ? { cx: W * .655, cy: H * .5, R: Math.min(H * .455, W * .315) } : { cx: W / 2, cy: Math.max(120, H * .33 - Math.max(0, 780 - H) * .35), R: Math.min(W * .445, H * .235) };
+    if (layout === 'home') return wide ? { cx: W * .665, cy: H * .5, R: Math.min(H * .39, W * .225) } : { cx: W / 2, cy: H * .075 + Math.min(W * .37, H * .19) * 1.12 + 26, R: Math.min(W * .37, H * .19) };
+    if (layout === 'side') return wide ? { cx: W * .305, cy: H * .5, R: Math.min(H * .42, W * .25) } : { cx: W / 2, cy: 48 + Math.max(90, Math.min(W * .43, (H - 400) / 2)) * 1.1, R: Math.max(90, Math.min(W * .43, (H - 400) / 2)) };
     if (layout === 'result') return wide ? { cx: W * .32, cy: H * .5, R: Math.min(H * .375, W * .222) } : { cx: W / 2, cy: Math.min(W * .4, H * .27) + 40, R: Math.min(W * .335, H * .225) };
     const foot = Math.max(96, H * .16), top = Math.max(24, H * .045); return { cx: W / 2, cy: top + (H - foot - top) / 2 + 6, R: Math.min(W * .445, (H - foot - top) / 2 / 1.09) };
   }
@@ -65,7 +66,7 @@ export function createStage(glass, ink, calm) {
   ink.addEventListener('pointerup', e => { read(e); pointer.down = false; if (commit && pointer.r < 1.4) { const f = commit; commit = null; f(); } tell('up', e); if (pointer.touch) pointer.over = false; });
   ink.addEventListener('pointercancel', () => { pointer.down = false; tell('up'); }); ink.addEventListener('pointerleave', () => { pointer.over = false; tell('leave'); });
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || /^(A|BUTTON|INPUT)$/.test(document.activeElement?.tagName || '')) return;
+    if (!S.keys || e.metaKey || e.ctrlKey || e.altKey || /^(A|BUTTON|INPUT)$/.test(document.activeElement?.tagName || '')) return;
     const turn = e.shiftKey ? 15 : 4; let th = pointer.th, r = Math.min(1, pointer.r), hit = true;
     if (e.key === 'ArrowRight') th += turn * RAD; else if (e.key === 'ArrowLeft') th -= turn * RAD; else if (e.key === 'ArrowUp') r = Math.min(1, r + .06); else if (e.key === 'ArrowDown') r = Math.max(0, r - .06); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (e.repeat) return; if (commit) { const f = commit; commit = null; f(); } tell('down', e); tell('up', e); return; } else hit = false;
     if (!hit) return; e.preventDefault(); pointer.th = th; pointer.r = r; pointer.x = Math.cos(th) * r; pointer.y = Math.sin(th) * r; pointer.seen = pointer.over = true; pointer.last = S.now; S.wake(); tell('move', e);
@@ -73,7 +74,8 @@ export function createStage(glass, ink, calm) {
   S.listen = f => { raws.add(f); return () => raws.delete(f); };
   S.value = () => ({ mu: wrap(pointer.th), c: certainty(Math.min(1, pointer.r)) });
   // wait for a decision; the belief then stays put until the world has answered
-  S.commit = () => { S.wake(); return hold(res => { commit = () => { const v = S.value(); B.fixed = { th: pointer.th, r: pointer.r }; S.sound?.tick(); res(v); }; }); };
+  S.commit = () => { S.wake(); return hold(res => { commit = () => { const v = S.value(); B.fixed = { th: pointer.th, r: pointer.r }; S.sound?.tick(); try { if (pointer.touch) navigator.vibrate?.(8); } catch { /* not allowed */ } res(v); }; }); };
+  S.poke = () => { for (const f of [...raws]) f('up', pointer); };     // a button that means the same as touching the glass
   S.free = () => { B.fixed = null; };
 
   // ---- the clock ----

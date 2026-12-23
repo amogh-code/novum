@@ -13,6 +13,12 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Novum">
 <link rel="preload" href="assets/fonts/ysabeau-office.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -21,13 +27,23 @@
 <canvas id="ink" tabindex="0" aria-label="The disc. Point with the mouse, a finger or the arrow keys. Click, lift or press Enter to commit."></canvas>
 <p id="line" aria-live="polite"></p>
 
-<main id="front" class="side">
-  <h1>Touch<br>the brain.</h1>
-  <p>Novum. An intelligence test with no questions.</p>
-  <div class="acts"><button id="begin" class="go">Begin</button><button id="over" hidden>Start again</button></div>
+<main id="home" tabindex="-1">
+  <section class="hero"><h1>Touch<br>the brain.</h1><p>Novum. An intelligence test with no questions.</p><div class="acts"><button id="begin" class="go">Begin</button><button id="how">How it works</button><button id="over" hidden>Start again</button></div></section>
+  <section><h2>IQ tests look here.</h2><p>Memory, words, patterns and speed, in white.</p></section>
+  <section class="say"><h2>Intelligence is what you do when you don’t know.</h2><p>Eight ways to do it, lit where brain studies find them.</p></section>
+  <section><h2>Propose. Attack. Keep.</h2><p>Make a guess. Try to break it. Keep what survives.</p></section>
+  <section class="try"><h2>One move. Try it.</h2><p>Point where the next spark will land.</p><ul id="key"><li><i class="mid"></i>I don’t know</li><li><i class="far"></i>I’m sure</li></ul></section>
+  <section class="games"><h2>Seven small games.</h2><div id="games"></div></section>
+  <section><h2>You get a map.</h2><p>How close each ability came to a perfect mind, and what to do about the weakest one.</p><small>An example. It is not a clinical IQ.</small></section>
+  <section class="last"><h2>Ready?</h2><p>About ten minutes. Your answers stay on this device.</p><div class="acts"><button class="go start">Begin</button></div>
+    <now-you-know><p>A squeezed disc of glass turns pressure into colour.</p><p>Your brain spots a pattern faster than you can blink.</p><p>Saying “I don’t know” at the right time is a high score.</p></now-you-know>
+    <details><summary>The research behind it</summary><ul id="sources"></ul></details></section>
+  <div id="pad" aria-hidden="true"></div>
 </main>
+<div id="dots" role="navigation" aria-label="Parts of this page"></div>
+<button id="go" class="start">Begin</button>
 
-<section id="card" class="side" aria-live="polite"><h2></h2><p></p><small></small></section>
+<section id="card" class="side" aria-live="polite"><h2></h2><p></p><div class="acts"><button id="play" class="go">Start</button></div><small></small></section>
 
 <section id="result" class="side">
   <div id="total"><b></b><span>of a perfect mind</span></div>
@@ -36,9 +52,7 @@
   <div class="acts"><button id="save" class="go">Save picture</button><button id="link">Copy link</button><button id="again">Go again</button><button id="retry">Replay this one</button></div>
 </section>
 
-<article id="idea" hidden></article>
-
-<nav id="top"><button id="ideas">The idea</button><button id="sound" aria-pressed="true">Sound on</button><button id="leave">Leave</button></nav>
+<nav id="top"><button id="ideas">How it works</button><button id="sound" aria-pressed="true">Sound on</button><button id="leave">Leave</button></nav>
 <noscript>Novum needs JavaScript to run.</noscript>
 <script type="module" src="src/main.js"></script>
 <script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>

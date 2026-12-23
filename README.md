@@ -4,7 +4,7 @@ An intelligence test with no questions. It watches what you do when you don't kn
 
 **Play it: https://amogh-code.github.io/novum/**
 
-![Novum](shots/result.jpg)
+![Novum](shots/take.jpg)
 
 Built by Amogh Sai Krishnan. [All my cool projects](https://amogh-code.github.io/)
 
@@ -41,6 +41,8 @@ No build step and no dependencies. Serve the folder and open it:
 - `src/core/` the gesture as a probability, light physics, scoring
 - `src/worlds/` the seven worlds and their perfect players, no drawing code
 - `src/play/` what you see and touch in each world
+- `src/pages/home.js` the start page: the idea, the gesture to try, a moving example of every game
+- `src/stage/demos.js` those examples, shown again before each game
 - `src/data/` human brain wiring (68 regions) and worm circuits
 - `tools/` the Python that made the brain pictures from the open data
 

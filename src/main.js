@@ -4,12 +4,13 @@ import { rng } from './core/rng.js';
 import { ORDER, NAMES, GROUPS, GROUP_NAMES, SAY, DO, combine, scoreDoubt, pack, unpack } from './core/score.js';
 import { AskMind } from './worlds/ask.js';
 import { practice } from './play/start.js'; import { letgo } from './play/letgo.js'; import { ask } from './play/ask.js'; import { imagine } from './play/imagine.js'; import { cause } from './play/cause.js'; import { build } from './play/build.js'; import { breakout } from './play/break.js'; import { teach } from './play/teach.js';
-import { openIdea } from './pages/idea.js'; import { savePicture } from './pages/picture.js';
+import { createHome } from './pages/home.js'; import { playDemo } from './stage/demos.js'; import { savePicture } from './pages/picture.js';
 
 const $ = id => document.getElementById(id), body = document.body, query = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// id, how it plays, what you do (said once here, and used on the start page and before each world), studies behind its map
 const WORLDS = [
-  ['letgo', letgo, 'It lands in the same place. Until it doesn\u2019t.', 54], ['ask', ask, 'Something in the dark bends light. Find out what.', 55], ['imagine', imagine, 'Take one thing out of the past.', 28], ['cause', cause, 'They all beat together. One is in charge.', 76],
-  ['build', build, 'A tiny step, and a memory.', 51], ['break', breakout, 'It wants to get out.', 100], ['teach', teach, 'You can see the light. It can\u2019t.', 83],
+  ['letgo', letgo, 'Stay where the sparks land. When they move, move.', 54], ['ask', ask, 'Send beams to find what is hidden in the dark.', 55], ['imagine', imagine, 'Take one ball away. Where does the white one go now?', 28], ['cause', cause, 'Touch a few cells. Find the one that drives the heart.', 76],
+  ['build', build, 'Reach the gold mark. Turn small steps into big ones.', 51], ['break', breakout, 'Get the light out. When a trick stops working, drop it.', 100], ['teach', teach, 'You can see the light. The brain can\u2019t. Show it where.', 83],
 ];
 const S = createStage($('glass'), $('ink'), calm), at = name => { body.dataset.at = name; };
 if (!S) { body.innerHTML = '<p style="position:fixed;inset:0;display:grid;place-items:center;padding:2em;text-align:center">Novum draws with WebGL 2, and this browser has it switched off.<br>It works in current Chrome, Safari, Firefox and Edge.</p>'; throw new Error('no webgl2'); }
@@ -26,31 +27,32 @@ const KEY = 'novum.v1', recall = () => { try { return JSON.parse(localStorage.ge
 let memo = recall();
 
 // light rakes across the tissue from wherever the pointer is
-S.listenAlways = () => addEventListener('pointermove', e => { if (body.dataset.at === 'play') return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5, n = Math.hypot(x, y) + .12; S.sunTo = [-x / n, -y / n]; S.wake(900); }); S.listenAlways(); S.sunTo = [.75, .6];
+S.listenAlways = () => addEventListener('pointermove', e => { if (body.dataset.at === 'play' || e.pointerType === 'touch') return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5, n = Math.hypot(x, y) + .12; S.sunTo = [-x / n, -y / n]; S.wake(900); }); S.listenAlways(); S.sunTo = [.75, .6];
 let sway = 0; (function sun() { requestAnimationFrame(sun); const s = S.scene.sun, k = .06; sway += .004; for (let i = 0; i < 2; i++) s[i] += (S.sunTo[i] - s[i]) * k; })();
 
 async function run(f) { S.stop(); S.clear(); S.scene.spot = null; try { await f(); } catch (e) { if (!(e instanceof Stop)) { console.error(e); throw e; } } }
 
-// ---- front ----
-const front = () => run(async () => {
-  at('front'); history.replaceState(null, '', location.pathname + location.search); S.layout('front'); S.rim = 0; const part = memo.done && Object.keys(memo.done).length; $('begin').textContent = memo.scores ? 'See your result' : part ? 'Continue' : 'Begin'; $('over').hidden = !(part || memo.scores);
-  // the brain wakes where you touch it; until someone does, a light wanders over it by itself
-  const spot = S.scene.spot = [-.4, -.4, .001, 0], p = S.pointer; let touched = -9999; S.listen((k, q) => { if (q.r < 1.05) touched = S.now; if (k === 'up' && q.r < 1) setTimeout(() => $('begin').click(), 520); if (k === 'down' && q.r < 1) { sound.start(); S.strike(q.th, 0); sound.chord(2); } });
-  S.draw(() => { const mine = S.now - touched < 2600, t = S.now / 1000, x = mine ? p.x : Math.sin(t * .55) * .62, y = mine ? p.y : -.12 + Math.sin(t * .37 + 1) * .34; spot[0] += (x - spot[0]) * .09; spot[1] += (y - spot[1]) * .09; spot[2] += ((mine ? (p.down ? 1.5 : .62) : .55) - spot[2]) * .07; });
-  await showPlate('hero', ALL, 1400); load('lateral'); load('letgo'); await S.until(() => mind.work(3) >= 1);
+// ---- the start page ----
+const home = createHome(S, { showPlate, load, ALL, NAMES, GROUPS, GROUP_NAMES, ORDER, WORLDS, sound });
+const front = (part = 0) => run(async () => {
+  at('front'); history.replaceState(null, '', location.pathname + location.search); S.rim = 0; const some = memo.done && Object.keys(memo.done).length, word = memo.scores ? 'See your result' : some ? 'Continue' : 'Begin';
+  for (const b of document.querySelectorAll('#begin, .start')) b.textContent = word; $('over').hidden = !(some || memo.scores); home.open(part);
 });
-const wash = async (name, w, words, ms) => { await showPlate(name, w); S.words(words); await S.tapOr(ms); };
+(function warm() { if (mind.work(2) < 1) setTimeout(warm, 40); })();          // the mind behind Ask gets ready while you look around
 
 const journey = fresh => run(async () => {
   sound.start(); if (fresh || !memo.seed) { memo = { seed: (Math.random() * 1e9) | 0, done: {} }; if (query.has('seed')) memo.seed = +query.get('seed'); keep(memo); }
   const only = query.get('world'), todo = WORLDS.filter(([id]) => (only ? id === only : !memo.done[id])); at('play'); S.layout('play');
   if (!memo.first && !only) {
-    await wash('hero', [0, 0, 0, 0, 0, 0, 0, 0, 0], 'A human brain, scanned for a hundred hours.', 3800); await wash('lateral', [0, 0, 0, 0, 0, 0, 0, 0, 1], 'White is where IQ tests look: memory, words, patterns, speed.', 5600);
-    await wash('hero', ALL, 'This is what they leave out.', 5000); S.words(''); S.fadePlate(0, 1500).catch(() => {}); S.rimTo(1).catch(() => {}); await S.wait(500); S.words('Intelligence is what you do when you don\u2019t know.'); await S.tapOr(4200);
+    S.plate.a > .01 && S.fadePlate(0, 900).catch(() => {}); S.rimTo(1).catch(() => {}); await S.wait(300); S.words('Intelligence is what you do when you don\u2019t know.'); await S.tapOr(3400);
     memo.first = await practice(S, rng(memo.seed)); keep(memo);
   }
   for (const [id, play, line, studies] of todo) {
-    S.clear(); const n = WORLDS.findIndex(w => w[0] === id); if (!query.has('quick')) { $('card').querySelector('h2').textContent = NAMES[id]; $('card').querySelector('p').textContent = line; $('card').querySelector('small').textContent = `Lit up: where ${studies} brain studies find it.`; at('card'); S.layout('side'); S.rimTo(0).catch(() => {}); await showPlate(id, [1]); if (n < 6) load(WORLDS[n + 1][0]); await S.tap(); sound.chord(n); }
+    S.clear(); const n = WORLDS.findIndex(w => w[0] === id);
+    if (!query.has('quick')) { // first where it lives in the brain, then an example of it being played, for as long as you like
+      const c = $('card'); c.querySelector('h2').textContent = NAMES[id]; c.querySelector('p').textContent = line; c.querySelector('small').textContent = `Game ${n + 1} of 7. Lit up: where ${studies} brain studies find it.`; at('card'); S.layout('side'); S.rimTo(0).catch(() => {}); let live = true, off = null;
+      const example = async () => { await showPlate(id, [1]); if (n < 6) load(WORLDS[n + 1][0]); await S.wait(1500); if (!live) return; await S.fadePlate(0, 700); if (!live) return; S.rimTo(1).catch(() => {}); off = playDemo(S, id); }; example().catch(() => {}); await S.tap(); live = false; off?.(); S.clear(); sound.chord(n);
+    }
     at('play'); S.layout('play'); S.rimTo(1).catch(() => {}); await S.fadePlate(0, 800); const q = await play(S, rng(memo.seed + 101 * (n + 1)), { mind }); delete q.track; memo.done[id] = q; keep(memo);
   }
   S.clear(); finish();
@@ -73,15 +75,14 @@ const result = (scores, said) => run(async () => {
 });
 
 // ---- controls ----
-$('begin').onclick = () => (memo.scores ? result(memo.scores, memo.done) : journey(false)); $('over').onclick = () => journey(true); $('again').onclick = () => journey(true); $('leave').onclick = front;
+for (const b of document.querySelectorAll('#begin, .start')) b.onclick = () => { home.close(); if (memo.scores) result(memo.scores, memo.done); else journey(false); }; $('play').onclick = () => S.poke(); $('over').onclick = () => { home.close(); journey(true); }; $('again').onclick = () => journey(true); $('leave').onclick = () => front();
 $('retry').onclick = () => { const id = chosen, w = WORLDS.find(x => x[0] === id); if (!w) return; run(async () => { sound.start(); at('play'); S.layout('play'); S.rimTo(1).catch(() => {}); await S.fadePlate(0, 700); const q = await w[1](S, rng((Math.random() * 1e9) | 0), { mind }); delete q.track; memo.done[id] = q; S.clear(); finish(); }); };
 $('sound').onclick = e => { sound.start(); sound.mute(!sound.muted); e.target.textContent = sound.muted ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', !sound.muted); };
 $('link').onclick = async e => { const u = location.href; try { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied'; } catch { prompt('Your result', u); } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); };
 $('save').onclick = () => savePicture({ ...current, RING, sector, load: n => Promise.all([img(`assets/${n}.webp`), img(`assets/${n}_e.webp`)]) });
-$('ideas').onclick = () => { if (body.dataset.at === 'idea') back(); else run(async () => { body.dataset.from = body.dataset.at; $('ideas').textContent = 'Close'; at('idea'); S.layout('side'); await openIdea(S, { showPlate, load, ALL, calm }); }); };
-function back() { $('ideas').textContent = 'The idea'; $('idea').hidden = true; if (body.dataset.from === 'result' && current) result(current.scores, current.said); else front(); }
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (body.dataset.at === 'idea') back(); else if (body.dataset.at === 'play' || body.dataset.at === 'card') front(); } });
+$('ideas').onclick = $('how').onclick = () => { if (body.dataset.at === 'front') home.go(1); else front(1); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && body.dataset.at !== 'front') front(); });
 
-document.fonts.load('200 20px "Ysabeau Office"').finally(() => { S.begin(); S.layout('front', true); const shared = unpack(location.hash.slice(1)); if (location.hash === '#idea') $('ideas').click(); else if (shared && !(memo.scores && pack(memo.scores) === location.hash.slice(1))) result(shared, null); else if (shared) result(memo.scores, memo.done); else if (query.has('world')) journey(false); else front(); });
+document.fonts.load('200 20px "Ysabeau Office"').finally(() => { S.begin(); S.layout('front', true); const shared = unpack(location.hash.slice(1)); if (/^#(how|idea)$/.test(location.hash)) front(1); else if (shared && !(memo.scores && pack(memo.scores) === location.hash.slice(1))) result(shared, null); else if (shared) result(memo.scores, memo.done); else if (query.has('world')) journey(false); else front(); });
 // the belief hums while you hold it
-(function hum() { requestAnimationFrame(hum); if (sound.on) sound.belief(S.belief.th, S.belief.on ? S.belief.c : 0); })();
+(function hum() { requestAnimationFrame(hum); if (sound.on) sound.belief(S.belief.th, S.belief.on && body.dataset.at === 'play' ? S.belief.c : 0); })();

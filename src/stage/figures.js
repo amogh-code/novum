@@ -1,4 +1,4 @@
-// Pictures used both in play and on the idea page.
+// Pictures used both in play and on the start page.
 import { TAU, diff } from '../core/belief.js'; import { GOLD, WHITE } from './stage.js'; import { colourAt } from '../core/light.js'; import { PLACE } from '../data/wiring.js'; import { network } from '../worlds/teach.js';
 
 // Time runs outward: the centre is the first spark, the rim is the last. Grey is where the source really was.
